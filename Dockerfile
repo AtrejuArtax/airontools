@@ -4,6 +4,9 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV TZ="UTC"
 ENV PYTHONUNBUFFERED=True
 ENV PATH="/root/.local/bin:$PATH"
+# Large wheels (tensorflow) time out with Poetry's default 15s read timeout
+ENV POETRY_REQUESTS_TIMEOUT=300
+ENV POETRY_INSTALLER_MAX_WORKERS=4
 RUN apt update && \
     apt upgrade -y
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
@@ -44,12 +47,11 @@ COPY README.md /app/README.md
 COPY LICENSE /app/LICENSE
 COPY .pypirc /app/.pypirc
 
-# Install packages, build the wheel and publish it
+# Build the wheel and publish it (dependencies are not installed)
 RUN poetry cache clear --all pypi --no-interaction && \
     poetry env use 3.12 && \
     poetry lock --no-cache --regenerate && \
     poetry config virtualenvs.in-project true && \
     poetry self add poetry-plugin-export && \
-    poetry install && \
     poetry build && \
     python -m twine upload dist/*.whl --config-file .pypirc --verbose
