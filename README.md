@@ -17,6 +17,10 @@ Key features:
 
 `pip install airontools`
 
+With GPU support (bundled CUDA/cuDNN, Linux x86_64 only):
+
+`pip install "airontools[cuda]"`
+
 ### Custom Keras subclass to build a variational autoencoder (VAE) with airontools and compatible with [aironsuit](https://github.com/AtrejuArtax/aironsuit/)
 
 ``` python
